@@ -7,101 +7,155 @@
 <meta name="theme-color" content="#7c5cff">
 <title>Nutria — mi día</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
-  body{background:#f3f1fb;color:#1a1a2e;padding:18px;max-width:440px;margin:0 auto}
-  .greet{color:#8a8aa0;font-size:14px;text-transform:capitalize}
-  h1{font-size:22px;margin:2px 0 16px}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:linear-gradient(180deg,#efeaff 0,#f3f1fb 220px);color:#1a1a2e;padding:18px;max-width:440px;margin:0 auto;min-height:100vh}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#a98bff);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;flex-shrink:0}
+  .hi{color:#8a8aa0;font-size:13px}
+  .hi b{display:block;color:#1a1a2e;font-size:19px;font-weight:700;margin-top:1px}
+  .daynav{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:8px 6px;margin-bottom:14px;box-shadow:0 4px 14px rgba(120,100,200,.07)}
+  .daynav button{border:none;background:#f3f1fb;color:#7c5cff;width:34px;height:34px;border-radius:10px;font-size:18px;cursor:pointer}
+  .daynav button:disabled{opacity:.3;cursor:default}
+  .daynav .date{font-weight:600;text-transform:capitalize;font-size:15px}
   .card{background:#fff;border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 6px 20px rgba(120,100,200,.08)}
-  .ring-wrap{display:flex;justify-content:center;margin:6px 0 18px}
-  .ring{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-  .hole{width:140px;height:140px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .kcal{font-size:42px;font-weight:800;line-height:1}
-  .kcal small{display:block;font-size:14px;color:#8a8aa0;font-weight:500;margin-top:4px}
+  .ring-wrap{display:flex;justify-content:center;margin:4px 0 16px}
+  .ring{width:196px;height:196px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .hole{width:150px;height:150px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .kcal{font-size:40px;font-weight:800;line-height:1}
+  .kcal-sub{font-size:13px;color:#8a8aa0;margin-top:5px}
+  .kcal-left{font-size:12px;font-weight:600;margin-top:6px;padding:3px 10px;border-radius:20px;background:#f0ecff;color:#7c5cff}
+  .kcal-left.over{background:#ffede0;color:#ff7a45}
   .macro{margin:12px 0}
   .macro-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
   .macro-top b{font-weight:600}
   .bar{height:9px;background:#ececf5;border-radius:6px;overflow:hidden}
-  .fill{height:100%;border-radius:6px;transition:width .4s}
+  .fill{height:100%;border-radius:6px;transition:width .5s}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .badge{font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px}
+  .b-train{background:#e7f0ff;color:#2f6bff}
+  .b-good{background:#e3f9ec;color:#1aa653}.b-ok{background:#fff5e0;color:#e0992a}.b-bad{background:#ffe7e7;color:#e04a4a}
   .sec-title{font-size:13px;color:#8a8aa0;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 10px}
   .meal{border-bottom:1px solid #f0eef8;padding:10px 0}
   .meal:last-child{border-bottom:none}
   .meal-head{display:flex;justify-content:space-between;font-weight:600}
   .meal-kcal{color:#7c5cff}
   .meal-items{color:#6a6a80;font-size:14px;margin-top:4px;display:flex;flex-direction:column;gap:2px}
-  .empty{color:#8a8aa0;text-align:center;padding:18px}
-  .week{display:flex;justify-content:space-between;align-items:flex-end;height:110px;gap:6px}
-  .wd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
-  .wbar{width:100%;max-width:26px;border-radius:6px;background:#d8d8ea}
+  .empty{color:#8a8aa0;text-align:center;padding:18px;font-size:14px}
+  .week{display:flex;justify-content:space-between;align-items:flex-end;height:120px;gap:6px}
+  .wd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;cursor:pointer}
+  .wbar{width:100%;max-width:26px;border-radius:6px;background:#dcdcec;transition:height .4s}
   .wlbl{font-size:11px;color:#8a8aa0}
+  .wd.sel .wlbl{color:#7c5cff;font-weight:700}
+  .cta{display:block;text-align:center;background:#7c5cff;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:16px;margin-top:4px}
+  .skel{opacity:.5}
 </style>
 </head>
 <body>
-  <div class="greet" id="greet">Cargando…</div>
-  <h1>Tu día 🥗</h1>
+  <div class="top">
+    <div class="avatar" id="avatar">🥗</div>
+    <div class="hi">Hola,<b id="name">…</b></div>
+  </div>
+  <div class="daynav">
+    <button id="prev">‹</button>
+    <span class="date" id="date">Cargando…</span>
+    <button id="next">›</button>
+  </div>
   <div id="app"></div>
 
 <script>
 const API = "https://cykkgymiocdcugkkhfsi.functions.supabase.co/dashboard";
-const REF = { protein: 120, carbs: 250, fat: 70 };
+const BOT = "https://t.me/Nutriaappbot";
+const REF = { carbs: 250, fat: 70 };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p = new URLSearchParams(location.search);
+const U = p.get("u"), K = p.get("k");
+let curDay = null; // null = hoy
 
-function bar(g, ref, color) {
-  const w = Math.min(100, (g / ref) * 100);
-  return `<div class="bar"><div class="fill" style="width:${w}%;background:${color}"></div></div>`;
+function fmtDate(dayStr, isToday){
+  if(isToday) return "Hoy";
+  return new Date(dayStr+"T12:00:00Z").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+}
+function macroBar(g, ref, color){
+  return `<div class="bar"><div class="fill" style="width:${Math.min(100,(g/ref)*100)}%;background:${color}"></div></div>`;
 }
 
-function render(d) {
-  const t = d.totals;
-  const pK = t.protein_g*4, cK = t.carbs_g*4, fK = t.fat_g*9, tot = (pK+cK+fK)||1;
-  const a1 = (pK/tot)*360, a2 = a1 + (cK/tot)*360;
-  const ring = t.kcal > 0
-    ? `conic-gradient(#7c5cff 0 ${a1}deg, #28c76f ${a1}deg ${a2}deg, #ff9f43 ${a2}deg 360deg)`
-    : "#ececf5";
+function render(d){
+  document.getElementById("name").textContent = d.name;
+  document.getElementById("avatar").textContent = (d.name||"🥗").trim().charAt(0).toUpperCase() || "🥗";
+  document.getElementById("date").textContent = fmtDate(d.day, d.isToday);
+  document.getElementById("next").disabled = d.isToday;
+  curDay = d.day;
 
-  const fecha = new Date(d.today + "T12:00:00Z").toLocaleDateString("es-AR",
-    {weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
-  document.getElementById("greet").textContent = fecha;
+  const t = d.totals, target = d.targets.kcal;
+  const ratio = target ? t.kcal/target : 0;
+  const pct = Math.min(100, ratio*100);
+  const over = t.kcal > target;
+  const arc = over ? "#ff7a45" : "#7c5cff";
+  const ring = `conic-gradient(${arc} ${pct*3.6}deg, #ececf5 0)`;
+  const left = over ? `+${t.kcal-target} de más` : `faltan ${Math.max(0,target-t.kcal)}`;
 
-  const meals = d.meals.length ? d.meals.map(m => `
-    <div class="meal">
-      <div class="meal-head"><span>${esc(m.label)}</span><span class="meal-kcal">${m.kcal} kcal</span></div>
-      <div class="meal-items">${m.items.map(i => `<span>• ${esc(i)}</span>`).join("")}</div>
-    </div>`).join("")
-    : '<div class="empty">Todavía no cargaste nada hoy.<br>Contale al bot qué comiste 💬</div>';
+  const badges = [];
+  if(d.trained) badges.push(`<span class="badge b-train">💪 Entrenaste</span>`);
+  const vmap = {good:["b-good","Buen día ✨"],ok:["b-ok","Día ok"],bad:["b-bad","Día flojo"]};
+  if(d.verdict && vmap[d.verdict]) badges.push(`<span class="badge ${vmap[d.verdict][0]}">${vmap[d.verdict][1]}</span>`);
 
-  const maxW = Math.max(1, ...d.week.map(x => x.kcal));
-  const week = d.week.length ? d.week.map(x => {
-    const h = Math.max(4, (x.kcal/maxW)*90);
-    const isToday = x.day === d.today;
-    return `<div class="wd"><div class="wbar" style="height:${h}px;${isToday?"background:#7c5cff":""}"></div><div class="wlbl">${String(x.day).slice(8)}</div></div>`;
-  }).join("") : '<div class="empty">Sin datos aún</div>';
+  const meals = d.meals.length ? d.meals.map(m=>`
+    <div class="meal"><div class="meal-head"><span>${esc(m.label)}</span><span class="meal-kcal">${m.kcal} kcal</span></div>
+    <div class="meal-items">${m.items.map(i=>`<span>• ${esc(i)}</span>`).join("")}</div></div>`).join("")
+    : '<div class="empty">No hay nada cargado este día.</div>';
+
+  const maxW = Math.max(1, ...d.week.map(x=>x.kcal));
+  const week = d.week.map(x=>{
+    const h = Math.max(5,(x.kcal/maxW)*92);
+    const sel = x.day===d.day;
+    return `<div class="wd ${sel?"sel":""}" data-day="${x.day}"><div class="wbar" style="height:${h}px;${sel?"background:#7c5cff":""}"></div><div class="wlbl">${String(x.day).slice(8)}</div></div>`;
+  }).join("");
 
   document.getElementById("app").innerHTML = `
     <div class="card">
       <div class="ring-wrap"><div class="ring" style="background:${ring}"><div class="hole">
-        <div class="kcal">${t.kcal}<small>kcal</small></div>
+        <div class="kcal">${t.kcal}</div>
+        <div class="kcal-sub">de ${target} kcal${d.targets.kcal_is_default?" *":""}</div>
+        <div class="kcal-left ${over?"over":""}">${left}</div>
       </div></div></div>
-      <div class="macro"><div class="macro-top"><span>Proteína</span><b>${t.protein_g} g</b></div>${bar(t.protein_g,REF.protein,"#7c5cff")}</div>
-      <div class="macro"><div class="macro-top"><span>Carbohidratos</span><b>${t.carbs_g} g</b></div>${bar(t.carbs_g,REF.carbs,"#28c76f")}</div>
-      <div class="macro"><div class="macro-top"><span>Grasas</span><b>${t.fat_g} g</b></div>${bar(t.fat_g,REF.fat,"#ff9f43")}</div>
+      <div class="macro"><div class="macro-top"><span>Proteína</span><b>${t.protein_g} / ${d.targets.protein} g</b></div>${macroBar(t.protein_g,d.targets.protein,"#7c5cff")}</div>
+      <div class="macro"><div class="macro-top"><span>Carbohidratos</span><b>${t.carbs_g} g</b></div>${macroBar(t.carbs_g,REF.carbs,"#28c76f")}</div>
+      <div class="macro"><div class="macro-top"><span>Grasas</span><b>${t.fat_g} g</b></div>${macroBar(t.fat_g,REF.fat,"#ff9f43")}</div>
+      ${badges.length?`<div class="badges">${badges.join("")}</div>`:""}
     </div>
-    <div class="card"><div class="sec-title">Comidas de hoy</div>${meals}</div>
-    <div class="card"><div class="sec-title">Calorías de la semana</div><div class="week">${week}</div></div>`;
+    <div class="card"><div class="sec-title">Comidas</div>${meals}</div>
+    <div class="card"><div class="sec-title">Calorías de la semana</div><div class="week">${week}</div></div>
+    <a class="cta" href="${BOT}">＋ Cargar comida (por el bot)</a>
+    ${d.targets.kcal_is_default?'<p style="color:#9a9ab0;font-size:12px;text-align:center;margin-top:10px">* objetivo por defecto. Decile al bot "mi objetivo es 1900 calorías".</p>':""}`;
+
+  document.querySelectorAll(".wd").forEach(el=>el.addEventListener("click",()=>load(el.dataset.day)));
 }
 
-(async () => {
-  const p = new URLSearchParams(location.search);
-  const u = p.get("u"), k = p.get("k");
-  if (!u || !k) { document.getElementById("app").innerHTML = '<div class="card empty">Link inválido</div>'; return; }
-  try {
-    const res = await fetch(`${API}?u=${encodeURIComponent(u)}&k=${encodeURIComponent(k)}`);
+async function load(day){
+  curDay = day;
+  document.getElementById("app").classList.add("skel");
+  try{
+    const q = `${API}?u=${encodeURIComponent(U)}&k=${encodeURIComponent(K)}${day?`&d=${day}`:""}`;
+    const res = await fetch(q);
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
+    if(data.error) throw new Error(data.error);
     render(data);
-  } catch (e) {
-    document.getElementById("app").innerHTML = `<div class="card empty">No pude cargar tus datos.<br>${esc(e.message||e)}</div>`;
+  }catch(e){
+    document.getElementById("app").innerHTML = `<div class="card empty">No pude cargar los datos.<br>${esc(e.message||e)}</div>`;
+  }finally{
+    document.getElementById("app").classList.remove("skel");
   }
-})();
+}
+function shift(delta){
+  const base = curDay || new Date().toISOString().slice(0,10);
+  const dt = new Date(base+"T12:00:00Z"); dt.setUTCDate(dt.getUTCDate()+delta);
+  load(dt.toISOString().slice(0,10));
+}
+document.getElementById("prev").addEventListener("click",()=>shift(-1));
+document.getElementById("next").addEventListener("click",()=>shift(1));
+
+if(!U||!K){ document.getElementById("app").innerHTML='<div class="card empty">Link inválido</div>'; }
+else load(null);
 </script>
 </body>
 </html>
