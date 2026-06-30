@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7c5cff">
+<title>Nutria — mi día</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+  body{background:#f3f1fb;color:#1a1a2e;padding:18px;max-width:440px;margin:0 auto}
+  .greet{color:#8a8aa0;font-size:14px;text-transform:capitalize}
+  h1{font-size:22px;margin:2px 0 16px}
+  .card{background:#fff;border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 6px 20px rgba(120,100,200,.08)}
+  .ring-wrap{display:flex;justify-content:center;margin:6px 0 18px}
+  .ring{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .hole{width:140px;height:140px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .kcal{font-size:42px;font-weight:800;line-height:1}
+  .kcal small{display:block;font-size:14px;color:#8a8aa0;font-weight:500;margin-top:4px}
+  .macro{margin:12px 0}
+  .macro-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .macro-top b{font-weight:600}
+  .bar{height:9px;background:#ececf5;border-radius:6px;overflow:hidden}
+  .fill{height:100%;border-radius:6px;transition:width .4s}
+  .sec-title{font-size:13px;color:#8a8aa0;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 10px}
+  .meal{border-bottom:1px solid #f0eef8;padding:10px 0}
+  .meal:last-child{border-bottom:none}
+  .meal-head{display:flex;justify-content:space-between;font-weight:600}
+  .meal-kcal{color:#7c5cff}
+  .meal-items{color:#6a6a80;font-size:14px;margin-top:4px;display:flex;flex-direction:column;gap:2px}
+  .empty{color:#8a8aa0;text-align:center;padding:18px}
+  .week{display:flex;justify-content:space-between;align-items:flex-end;height:110px;gap:6px}
+  .wd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+  .wbar{width:100%;max-width:26px;border-radius:6px;background:#d8d8ea}
+  .wlbl{font-size:11px;color:#8a8aa0}
+</style>
+</head>
+<body>
+  <div class="greet" id="greet">Cargando…</div>
+  <h1>Tu día 🥗</h1>
+  <div id="app"></div>
+
+<script>
+const API = "https://cykkgymiocdcugkkhfsi.functions.supabase.co/dashboard";
+const REF = { protein: 120, carbs: 250, fat: 70 };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function bar(g, ref, color) {
+  const w = Math.min(100, (g / ref) * 100);
+  return `<div class="bar"><div class="fill" style="width:${w}%;background:${color}"></div></div>`;
+}
+
+function render(d) {
+  const t = d.totals;
+  const pK = t.protein_g*4, cK = t.carbs_g*4, fK = t.fat_g*9, tot = (pK+cK+fK)||1;
+  const a1 = (pK/tot)*360, a2 = a1 + (cK/tot)*360;
+  const ring = t.kcal > 0
+    ? `conic-gradient(#7c5cff 0 ${a1}deg, #28c76f ${a1}deg ${a2}deg, #ff9f43 ${a2}deg 360deg)`
+    : "#ececf5";
+
+  const fecha = new Date(d.today + "T12:00:00Z").toLocaleDateString("es-AR",
+    {weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+  document.getElementById("greet").textContent = fecha;
+
+  const meals = d.meals.length ? d.meals.map(m => `
+    <div class="meal">
+      <div class="meal-head"><span>${esc(m.label)}</span><span class="meal-kcal">${m.kcal} kcal</span></div>
+      <div class="meal-items">${m.items.map(i => `<span>• ${esc(i)}</span>`).join("")}</div>
+    </div>`).join("")
+    : '<div class="empty">Todavía no cargaste nada hoy.<br>Contale al bot qué comiste 💬</div>';
+
+  const maxW = Math.max(1, ...d.week.map(x => x.kcal));
+  const week = d.week.length ? d.week.map(x => {
+    const h = Math.max(4, (x.kcal/maxW)*90);
+    const isToday = x.day === d.today;
+    return `<div class="wd"><div class="wbar" style="height:${h}px;${isToday?"background:#7c5cff":""}"></div><div class="wlbl">${String(x.day).slice(8)}</div></div>`;
+  }).join("") : '<div class="empty">Sin datos aún</div>';
+
+  document.getElementById("app").innerHTML = `
+    <div class="card">
+      <div class="ring-wrap"><div class="ring" style="background:${ring}"><div class="hole">
+        <div class="kcal">${t.kcal}<small>kcal</small></div>
+      </div></div></div>
+      <div class="macro"><div class="macro-top"><span>Proteína</span><b>${t.protein_g} g</b></div>${bar(t.protein_g,REF.protein,"#7c5cff")}</div>
+      <div class="macro"><div class="macro-top"><span>Carbohidratos</span><b>${t.carbs_g} g</b></div>${bar(t.carbs_g,REF.carbs,"#28c76f")}</div>
+      <div class="macro"><div class="macro-top"><span>Grasas</span><b>${t.fat_g} g</b></div>${bar(t.fat_g,REF.fat,"#ff9f43")}</div>
+    </div>
+    <div class="card"><div class="sec-title">Comidas de hoy</div>${meals}</div>
+    <div class="card"><div class="sec-title">Calorías de la semana</div><div class="week">${week}</div></div>`;
+}
+
+(async () => {
+  const p = new URLSearchParams(location.search);
+  const u = p.get("u"), k = p.get("k");
+  if (!u || !k) { document.getElementById("app").innerHTML = '<div class="card empty">Link inválido</div>'; return; }
+  try {
+    const res = await fetch(`${API}?u=${encodeURIComponent(u)}&k=${encodeURIComponent(k)}`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    render(data);
+  } catch (e) {
+    document.getElementById("app").innerHTML = `<div class="card empty">No pude cargar tus datos.<br>${esc(e.message||e)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>
